@@ -6,14 +6,16 @@ type NoiseMeshProps = { active: boolean };
 const POINTS = 112;
 const tones = ['#e7eae5', '#c4d2c8', '#9cafa9', '#778d89'];
 
-function segments(points: THREE.Vector3[]) {
+function segments(points: THREE.Vector3[], dynamic = false) {
   const geometry = new THREE.BufferGeometry();
   const positions = new Float32Array((points.length - 1) * 6);
   for (let i = 0; i < points.length - 1; i++) {
     points[i].toArray(positions, i * 6);
     points[i + 1].toArray(positions, i * 6 + 3);
   }
-  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const attribute = new THREE.BufferAttribute(positions, 3);
+  if (dynamic) attribute.setUsage(THREE.DynamicDrawUsage);
+  geometry.setAttribute('position', attribute);
   return geometry;
 }
 
@@ -48,9 +50,7 @@ export function NoiseMesh({ active }: NoiseMeshProps) {
   const inside = useMemo(() => ray([-.65,.14,.08],[.68,-.02,.08]), []);
   const outputs = useMemo(() => tones.map((_, i) => ray([.68,-.02,.08],[4.66,(1.5-i)*.37,(i-1.5)*.12])), []);
   const waves = useMemo(() => tones.map((_, index) => {
-    const g = segments(Array.from({length:POINTS}, (_, i) => wavePoint(i, 0, index, 1)));
-    g.getAttribute('position').setUsage(THREE.DynamicDrawUsage);
-    return g;
+    return segments(Array.from({length:POINTS}, (_, i) => wavePoint(i, 0, index, 1)), true);
   }), []);
   const contours = useMemo(() => [1.47, 1.72].map((radius) => segments(Array.from({length:97}, (_,i) => {
     const angle = i/96 * Math.PI*2;
