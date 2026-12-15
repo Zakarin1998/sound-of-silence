@@ -19,3 +19,9 @@ NOISE è un partner tecnologico multidisciplinare. Il valore fondante è l'appro
 - [ ] Documentare casi studio tecnici e creativi, se disponibili e autorizzati.
 
 La versione in produzione non viene modificata fino all'approvazione della PR.
+
+## Iterazione v3 — prisma e segnale
+- [x] Rimuovere ticker, blocco valori e sezione «Il lavoro, in chiaro»; mantenere metodo e tracciabilità nel copy principale.
+- [x] Sostituire la mesh con un prisma tridimensionale, rifrazione e onde procedurali in palette desaturata (Three.js / React Three Fiber).
+- [x] Aggiornare navigazione e prevedere visual statico per movimento ridotto o WebGL non disponibile.
+- [ ] Verificare build, anteprima e leggibilità desktop/mobile prima del merge.
