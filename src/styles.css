@@ -21,3 +21,13 @@
 .contact h2{font-size:clamp(42px,6.8vw,95px);letter-spacing:-.075em;overflow-wrap:normal}
 @media(max-width:850px){.hero-art{width:73%;right:-15%;opacity:.65}.hero h1{font-size:clamp(62px,13vw,110px)}}
 @media(max-width:640px){.hero h1{font-size:clamp(48px,12.4vw,82px);margin:40px 0;letter-spacing:-.075em}.hero-art{width:92%;right:-25%;top:11%;height:56%;opacity:.45}.hero-bottom p{max-width:100%}.values{grid-template-columns:1fr}.value,.value:first-child{padding:18px 0;border-right:0;border-bottom:1px solid var(--line)}.value p{font-size:.9rem}.contact h2{font-size:clamp(42px,10.8vw,76px)}}
+
+/* Noise v3 — prism and signal, with a dedicated visual area on mobile. */
+.hero{min-height: min(760px,calc(100svh - 76px));display:flex;flex-direction:column;justify-content:center}
+.hero-art{right:0;top:10%;width:57%;height:76%;opacity:1;mask-image:none;background:radial-gradient(ellipse at 53% 47%,#b8c5bb12,transparent 64%)}
+.hero-art canvas{filter:none;opacity:1}
+.hero-art .prism-fallback{width:100%;height:100%;display:block}
+.prism-caption{position:absolute;bottom:6%;right:4%;color:var(--muted);font-size:.58rem;letter-spacing:.16em}
+.hero h1{font-size:clamp(64px,10.5vw,150px)}
+@media(max-width:850px){.hero h1{font-size:clamp(54px,11vw,100px)}.hero-art{right:-2%;width:59%}}
+@media(max-width:640px){.hero{min-height:0;display:block}.hero h1{font-size:clamp(48px,12.4vw,82px);margin:38px 0 12px}.hero-art{position:relative;right:auto;top:auto;width:100%;height:auto;aspect-ratio:1.55;opacity:1;margin:0 0 16px}.prism-caption{bottom:0;right:0}.hero-bottom{padding-top:20px}}
