@@ -1,5 +1,5 @@
-import { Component, useEffect, useState, type ReactNode } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Component, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
 import { useReducedMotion } from 'framer-motion';
 import { ArrowDownRight, ArrowUpRight, Pause, Play, Plus, Minus, Asterisk } from 'lucide-react';
 import { NoiseMesh } from './NoiseMesh';
@@ -50,11 +50,21 @@ function PrismFallback({ active }: { active: boolean }) {
   </svg>;
 }
 
-function Signal({ active }: { active: boolean }) {
+function ContextWatcher({ onLost }: { onLost: () => void }) {
+  const canvas = useThree(state => state.gl.domElement);
+  useEffect(() => {
+    const lost = (event: Event) => { event.preventDefault(); onLost(); };
+    canvas.addEventListener('webglcontextlost', lost);
+    return () => canvas.removeEventListener('webglcontextlost', lost);
+  }, [canvas, onLost]);
+  return null;
+}
+
+function Signal({ active, onLost }: { active: boolean; onLost: () => void }) {
   const reduced = useReducedMotion();
   const fallback = <PrismFallback active={active}/>;
   return <div className="hero-art" aria-hidden="true">
-    {reduced || !active ? fallback : <SceneBoundary fallback={fallback}><Canvas className="scene-canvas" camera={{ position: [0, 0.1, 11], fov: 36 }} dpr={[1, 1.5]} gl={{ antialias: true, alpha: true }} fallback={fallback}><NoiseMesh active={active}/></Canvas></SceneBoundary>}
+    {reduced || !active ? fallback : <SceneBoundary fallback={fallback}><Canvas className="scene-canvas" camera={{ position: [0, 0.1, 11], fov: 36 }} dpr={[1, 1.5]} gl={{ antialias: true, alpha: true }} fallback={fallback}><ContextWatcher onLost={onLost}/><NoiseMesh active={active}/></Canvas></SceneBoundary>}
     <span className="prism-caption mono">SIGNAL / REFRACTION / RESONANCE</span>
   </div>;
 }
@@ -79,6 +89,8 @@ function useLegacyMethodAnchor() {
 }
 export default function App() {
   const [active, setActive] = useState(true);
+  const [sceneLost, setSceneLost] = useState(false);
+  const onLost = useCallback(() => setSceneLost(true), []);
   const [open, setOpen] = useState<number | null>(0);
   const reduced = useReducedMotion();
   useLegacyMethodAnchor();
@@ -90,9 +102,9 @@ export default function App() {
     </nav></header>
     <main id="main" tabIndex={-1}>
       <section className="hero wrap" id="home" aria-labelledby="hero-title">
-        <div className="hero-top"><span className="mono">Consulenza / software / assistenza</span>{reduced ? <span className="mono muted">Segnale statico</span> : <button className="signal-switch" type="button" onClick={()=>setActive(value=>!value)}>{active ? <Pause size={15} aria-hidden="true"/> : <Play size={15} aria-hidden="true"/>}{active ? 'Pausa animazione' : 'Riprendi animazione'}</button>}</div>
+        <div className="hero-top"><span className="mono">Consulenza / software / assistenza</span>{reduced || sceneLost ? <span className="mono muted">Segnale statico</span> : <button className="signal-switch" type="button" onClick={()=>setActive(value=>!value)}>{active ? <Pause size={15} aria-hidden="true"/> : <Play size={15} aria-hidden="true"/>}{active ? 'Pausa animazione' : 'Riprendi animazione'}</button>}</div>
         <h1 id="hero-title"><span>METODO.</span><span className="outline-word">TECNICA.</span><span>IMPATTO<span className="hero-dot accent">.</span></span></h1>
-        <Signal active={active}/>
+        <Signal active={active && !sceneLost} onLost={onLost}/>
         <div className="hero-bottom"><p>NOISE affianca persone, attività e organizzazioni nelle loro esigenze informatiche. Consulenza, sviluppo e assistenza per comprendere i problemi, definire soluzioni proporzionate e verificare i risultati.</p><a className="text-link" href="#services">Scopri i servizi <ArrowDownRight size={18} aria-hidden="true"/></a></div>
       </section>
       <div className="wrap">
