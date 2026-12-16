@@ -1,0 +1,38 @@
+name: NOISE v4 validation
+on:
+  push:
+    branches:
+      - noise-v4-method-contact
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: node --version && npm --version
+      - run: npm ci
+      - run: npm run build
+      - name: Install browser test tooling (no lockfile changes)
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Local-only browser smoke
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/noise-preview.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/ > /dev/null
+          node tests/noise-smoke.mjs
