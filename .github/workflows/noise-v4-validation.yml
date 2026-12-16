@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - noise-v4-method-contact
+      - noise-v4.1-static-hero
   workflow_dispatch:
 permissions:
   contents: read

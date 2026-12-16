@@ -39,3 +39,13 @@ Implementazione sul branch dedicato, da validare prima di qualsiasi rilascio.
 - [ ] Approvazione della revisione prima di merge e produzione.
 
 Le ipotesi precedenti su listino, modulo e casi pubblici sono superate. Nessuna pubblicazione autorizzata da questa iterazione.
+
+## Iterazione v4.1 — segnale statico
+
+- [x] Prisma SVG statico con raggio in ingresso e onde sottili in uscita; nessun Canvas, loop o controllo nella hero.
+- [x] Promessa concreta immediatamente dopo il titolo, prima del visual su mobile; palette e firma invariate.
+- [x] Esempio di consegna dell’analisi, utile anche senza proseguire.
+- [x] Aggiornamento test browser: staticità con entrambe le preferenze di movimento, layout e consegna.
+- [ ] Verifica build, browser e revisione visiva prima del merge. Nessun deploy di produzione autorizzato.
+
+Il possibile impulso singolo non fa parte di questa iterazione. Nessun prezzo o portfolio pubblico.
