@@ -1,23 +1,31 @@
-import { Component, useState, type ReactNode, type FormEvent } from 'react';
+import { Component, useEffect, useState, type ReactNode } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowDownRight, ArrowUpRight, Check, Plus, Minus, AudioLines, Download, Asterisk } from 'lucide-react';
+import { useReducedMotion } from 'framer-motion';
+import { ArrowDownRight, ArrowUpRight, Pause, Play, Plus, Minus, Asterisk } from 'lucide-react';
 import { NoiseMesh } from './NoiseMesh';
 
 const services = [
-  ['Consulenza & assistenza informatica', 'Analisi delle esigenze, supporto tecnico, diagnosi di problemi e scelta delle soluzioni. Un riferimento competente per affrontare esigenze informatiche diverse, con perimetro e priorità condivisi.'],
-  ['Software & piattaforme digitali', 'Sviluppo di siti, applicazioni e strumenti su misura. Dalla definizione dei requisiti alla realizzazione, con attenzione a usabilità, affidabilità e manutenibilità.'],
-  ['Integrazioni & automazioni', 'Colleghiamo strumenti e sistemi, semplifichiamo flussi operativi e riduciamo attività ripetitive. Documentiamo le integrazioni per renderle comprensibili e gestibili nel tempo.'],
-  ['Manutenzione & continuità', 'Audit tecnici, manutenzione WordPress, risoluzione di anomalie ed evoluzione di soluzioni già esistenti. Definiamo interventi e modalità di supporto in funzione delle necessità.'],
-  ['Identità & comunicazione', 'Direzione creativa, identità visiva, contenuti e strategie di comunicazione: competenze complementari che valorizzano il progetto digitale.'],
-  ['Campagne integrate & cultura', 'Un team multidisciplinare per campagne a 360°, esperienze interattive e progetti legati anche a musica, arte ed eventi. Strategia, produzione creativa e tecnologia in un percorso coordinato.'],
-];
-const plans = [
-  { label: '01 / DIGITALE', name: 'Presenza digitale', price: '€390', sub: 'Per partire con una presenza digitale professionale.', items: ['Sito essenziale', 'Design responsive', 'Contatti e link social'] },
-  { label: '02 / COMUNICAZIONE', name: 'Progetto o evento', price: '€590', sub: 'Per presentare un progetto, un artista o un evento.', items: ['Landing dedicata', 'Contenuti multimediali', 'Integrazioni social o ticketing'] },
-  { label: '03 / SU MISURA', name: 'Soluzioni integrate', price: 'Custom', sub: 'Per esigenze tecniche e creative da definire insieme.', items: ['Software e integrazioni', 'Automazioni e piattaforme', 'Campagne ed esperienze integrate'] },
-];
-const options = ['Consulenza e assistenza informatica', 'Software e piattaforme digitali', 'Integrazioni e automazioni', 'Manutenzione e assistenza', ...plans.map(p => p.name), 'Identità e direzione creativa', 'Campagne integrate', 'Altro / da definire'];
+  ['Consulenza e assistenza informatica', 'Analisi di esigenze, anomalie e sistemi esistenti, per individuare priorità e possibili interventi.'],
+  ['Software e piattaforme digitali', 'Siti, applicazioni, API e strumenti su misura, con requisiti e consegne definiti.'],
+  ['Integrazioni e automazioni', 'Collegamento tra strumenti e servizi, semplificazione dei flussi operativi e documentazione delle integrazioni.'],
+  ['Manutenzione e continuità', 'Interventi WordPress e WooCommerce, correzioni, aggiornamenti e assistenza secondo perimetro e disponibilità concordati.'],
+  ['Sistemi, dati e AI', 'Valutazione e sviluppo di soluzioni per backend, cloud, flussi documentali, dati e intelligenza artificiale, quando la complessità del progetto lo giustifica.'],
+  ['Creatività e cultura', 'Identità digitale, comunicazione ed esperienze interattive a supporto di iniziative creative, valutando risorse e collaborazioni necessarie.'],
+] as const;
+const steps = [
+  ['Comprensione', 'Obiettivi e contesto.'],
+  ['Definizione', 'Perimetro, proposta e condizioni.'],
+  ['Esecuzione', 'Interventi e aggiornamenti concordati.'],
+  ['Verifica', 'Test, consegna e riscontro.'],
+  ['Continuità', 'Eventuale assistenza e attività successive.'],
+] as const;
+const modes = [
+  ['Analisi', 'Quando il problema non è ancora definito, è possibile concordare un’analisi a compenso fisso, con obiettivi, limiti e rapporto finale.'],
+  ['Progetto', 'Per un risultato definito, il preventivo specifica attività, consegne, dipendenze, tempi e criteri di verifica.'],
+  ['Continuità', 'Per esigenze ricorrenti, interventi, pacchetti di ore o canoni possono essere concordati in base alla capacità e alle attività incluse.'],
+] as const;
+const email = 'alex.brillante.1998@gmail.com';
+const mailto = 'mailto:' + email + '?subject=' + encodeURIComponent('NOISE - Richiesta di contatto');
 
 class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -46,42 +54,60 @@ function Signal({ active }: { active: boolean }) {
   const reduced = useReducedMotion();
   const fallback = <PrismFallback active={active}/>;
   return <div className="hero-art" aria-hidden="true">
-    {reduced ? fallback : <SceneBoundary fallback={fallback}><Canvas className="scene-canvas" camera={{ position: [0, 0.1, 11], fov: 36 }} dpr={[1, 1.5]} gl={{ antialias: true, alpha: true }} fallback={fallback}><NoiseMesh active={active}/></Canvas></SceneBoundary>}
+    {reduced || !active ? fallback : <SceneBoundary fallback={fallback}><Canvas className="scene-canvas" camera={{ position: [0, 0.1, 11], fov: 36 }} dpr={[1, 1.5]} gl={{ antialias: true, alpha: true }} fallback={fallback}><NoiseMesh active={active}/></Canvas></SceneBoundary>}
     <span className="prism-caption mono">SIGNAL / REFRACTION / RESONANCE</span>
   </div>;
 }
 
+
+function useLegacyMethodAnchor() {
+  useEffect(() => {
+    let frame = 0;
+    const redirect = () => {
+      if (window.location.hash !== '#prices') return;
+      window.history.replaceState(window.history.state, '', '#method');
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        document.getElementById('method-title')?.focus({ preventScroll: true });
+        document.getElementById('method')?.scrollIntoView({ behavior: 'instant', block: 'start' });
+      });
+    };
+    redirect();
+    window.addEventListener('hashchange', redirect);
+    return () => { window.removeEventListener('hashchange', redirect); window.cancelAnimationFrame(frame); };
+  }, []);
+}
 export default function App() {
   const [active, setActive] = useState(true);
   const [open, setOpen] = useState<number | null>(0);
-  const [choice, setChoice] = useState(options[0]);
-  const [description, setDescription] = useState('');
-  const [brief, setBrief] = useState('');
   const reduced = useReducedMotion();
-  const selectPlan = (name: string) => { setChoice(name); setBrief(''); document.getElementById('contact')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); };
-  const submitBrief = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); setBrief('NOISE / PROJECT BRIEF\n\nServizio: '+choice+'\n\n'+description.trim()); };
-  const downloadBrief = () => { const url = URL.createObjectURL(new Blob([brief], {type:'text/plain;charset=utf-8'})); const a = document.createElement('a'); a.href=url; a.download='noise-project-brief.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+  useLegacyMethodAnchor();
   return <>
     <a className="skip" href="#main">Vai al contenuto</a>
     <header className="site-header"><nav className="nav wrap" aria-label="Navigazione principale">
       <a className="logo" href="#home" aria-label="NOISE home">noise<span className="accent">.</span></a>
-      <div className="navlinks"><a href="#services">Servizi</a><a href="#creative">Creatività</a><a href="#prices">Prezzi</a></div>
-      <a className="button" href="#contact">Parliamone <ArrowUpRight size={17}/></a>
+      <div className="navlinks"><a href="#services">Servizi</a><a href="#method">Come lavoriamo</a><a href="#about">Approccio</a><a href="#contact">Contatti</a></div>
     </nav></header>
-    <main id="main">
-      <section className="hero wrap" id="home">
-        <div className="hero-top"><span className="mono">Tecnologia, metodo, creatività</span><button className="signal-switch mono" type="button" aria-pressed={active} onClick={() => setActive(!active)}><AudioLines size={16}/> {active ? 'Noise / on' : 'Signal / low'}</button></div>
-        <motion.h1 initial={reduced ? false : {opacity:0,y:18}} animate={{opacity:1,y:0}} transition={{duration:.65}}><span>METODO.</span><span className="outline-word">TECNICA.</span><span>IMPATTO<span className="hero-dot accent">.</span></span></motion.h1>
+    <main id="main" tabIndex={-1}>
+      <section className="hero wrap" id="home" aria-labelledby="hero-title">
+        <div className="hero-top"><span className="mono">Consulenza / software / assistenza</span>{reduced ? <span className="mono muted">Segnale statico</span> : <button className="signal-switch" type="button" onClick={()=>setActive(value=>!value)}>{active ? <Pause size={15} aria-hidden="true"/> : <Play size={15} aria-hidden="true"/>}{active ? 'Pausa animazione' : 'Riprendi animazione'}</button>}</div>
+        <h1 id="hero-title"><span>METODO.</span><span className="outline-word">TECNICA.</span><span>IMPATTO<span className="hero-dot accent">.</span></span></h1>
         <Signal active={active}/>
-        <div className="hero-bottom"><p>Affianchiamo persone, attività e organizzazioni nelle loro esigenze informatiche. Consulenza, sviluppo e assistenza con processi strutturati, decisioni tracciabili e competenze multidisciplinari.</p><div className="actions"><a className="button" href="#services">Scopri i servizi <ArrowDownRight size={17}/></a><a className="button outline" href="#prices">Investimenti <ArrowUpRight size={17}/></a></div></div>
+        <div className="hero-bottom"><p>NOISE affianca persone, attività e organizzazioni nelle loro esigenze informatiche. Consulenza, sviluppo e assistenza per comprendere i problemi, definire soluzioni proporzionate e verificare i risultati.</p><a className="text-link" href="#services">Scopri i servizi <ArrowDownRight size={18} aria-hidden="true"/></a></div>
       </section>
       <div className="wrap">
-        <section className="section" id="services"><span className="mono accent">01 / Competenze</span><div className="section-head"><h2>Tecnologia.<br/>E non solo.</h2><p>Partiamo dalle esigenze informatiche. Quando il progetto lo richiede, integriamo strategia, design e comunicazione in un unico percorso.</p></div><div className="service-list">{services.map(([title,body],i)=><article className="service" key={title}><button type="button" aria-expanded={open===i} aria-controls={'service-'+i} onClick={()=>setOpen(open===i?null:i)}><span className="mono muted">0{i+1}</span><b>{title}</b>{open===i?<Minus className="accent" size={25}/>:<Plus className="accent" size={25}/>}</button><AnimatePresence initial={false}>{open===i&&<motion.div id={'service-'+i} className="details" initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}} exit={{height:0,opacity:0}} transition={{duration:reduced?0:.25}}><p>{body}</p></motion.div>}</AnimatePresence></article>)}</div></section>
+        <section className="section" id="services" aria-labelledby="services-title"><span className="mono accent">01 / Competenze</span><div className="section-head"><h2 id="services-title">Tecnologia.<br/>E non solo.</h2><p>Ogni esigenza richiede una soluzione adeguata al contesto. NOISE parte dall’analisi e integra competenze specialistiche quando utili al risultato.</p></div>
+          <div className="service-list">{services.map(([title,body],i)=>{const expanded=open===i;return <article className="service" key={title}><h3><button type="button" id={'service-control-'+i} aria-expanded={expanded} aria-controls={'service-'+i} onClick={()=>setOpen(expanded?null:i)}><span className="mono muted" aria-hidden="true">0{i+1}</span><b>{title}</b>{expanded?<Minus className="accent" size={25} aria-hidden="true"/>:<Plus className="accent" size={25} aria-hidden="true"/>}</button></h3><div id={'service-'+i} className="details" role="region" aria-labelledby={'service-control-'+i} hidden={!expanded}><p>{body}</p></div></article>})}</div>
+        </section>
+        <section className="section" id="method" aria-labelledby="method-title"><span className="mono accent">02 / Come lavoriamo</span><div className="section-head"><h2 id="method-title" tabIndex={-1}>Prima il problema.<br/>Poi la soluzione.</h2><p>Ogni incarico parte da un confronto sulle esigenze. Perimetro, consegne, condizioni e criteri di verifica vengono concordati prima di iniziare.</p></div>
+          <ol className="method-steps">{steps.map(([title,body],i)=><li key={title}><span className="mono accent" aria-hidden="true">0{i+1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol>
+          <h3 className="modes-heading">Tre modalità di collaborazione</h3><div className="method-modes">{modes.map(([title,body],i)=><article className="method-mode" key={title}><span className="mono muted">0{i+1} / Modalità</span><h4>{title}</h4><p>{body}</p></article>)}</div>
+          <p className="method-note">Il preventivo dipende da tempo, complessità, dipendenze, rischi, costi esterni e continuità richiesta. Eventuali attività aggiuntive vengono valutate e concordate separatamente.</p>
+        </section>
       </div>
-      <section className="manifesto" id="creative"><div className="wrap"><span className="mono">02 / La dimensione creativa</span><h2>La creatività<br/>amplifica<br/>il <mark>metodo.</mark></h2><p>La tecnologia è la base, non il limite. Le competenze creative del team completano il lavoro tecnico con identità, contenuti e campagne a 360°. Musica, arte ed eventi sono ambiti in cui queste discipline possono incontrarsi, non il confine di ciò che facciamo.</p><Asterisk className="burst" aria-hidden="true" size={300}/></div></section>
-      <div className="wrap"><section className="section" id="prices"><span className="mono accent">03 / Investimenti</span><div className="section-head"><h2>Costi chiari.<br/>Scelte consapevoli.</h2><p>Ogni intervento parte da esigenze e perimetro condivisi. Le proposte qui sotto sono esempi; consulenza, assistenza e progetti complessi vengono valutati su misura.</p></div><div className="prices">{plans.map(p=><article className="price" key={p.name}><span className="mono muted">{p.label}</span><h3>{p.name}</h3><span className="mono accent">{p.price==='Custom'?'Su preventivo':'A partire da'}</span><div className="amount">{p.price}</div><p>{p.sub}</p><ul>{p.items.map(item=><li key={item}><Check size={15}/>{item}</li>)}</ul><button className="button" type="button" onClick={()=>selectPlan(p.name)}>Parliamone <ArrowUpRight size={16}/></button></article>)}</div><p className="note">Listino indicativo, in fase di validazione. Funzionalità, IVA, eventuali costi ricorrenti e condizioni vengono definiti nel preventivo.</p><div className="care"><div><h3>Hai un problema informatico o un sistema da migliorare?</h3><p>Analizziamo ciò che esiste già: supporto tecnico, audit, manutenzione, integrazioni e nuove funzionalità.</p></div><button className="button outline" type="button" onClick={()=>selectPlan('Manutenzione e assistenza')}>Richiedi un’analisi <ArrowUpRight size={16}/></button></div></section></div>
-      <section className="contact" id="contact"><div className="wrap"><div><span className="mono">04 / Iniziamo</span><h2>PARLIAMO<br/>DEL TUO<br/>PROGETTO.</h2><p>Hai un'esigenza tecnica, un problema da risolvere o un progetto da sviluppare? Partiamo da qui.</p></div><form onSubmit={submitBrief}><label htmlFor="choice">Di che cosa hai bisogno?</label><select id="choice" value={choice} onChange={e=>{setChoice(e.target.value);setBrief('');}}>{options.map(o=><option key={o}>{o}</option>)}</select><label htmlFor="description">Descrivi l'esigenza</label><textarea id="description" placeholder="Obiettivi, contesto, criticità o idea..." value={description} onChange={e=>{setDescription(e.target.value);setBrief('');}} required/><button className="button" type="submit">Prepara il brief <ArrowUpRight size={18}/></button>{brief&&<><div className="result" aria-live="polite">{brief}</div><button className="button" type="button" onClick={downloadBrief}><Download size={16}/> Salva il brief</button></>}<small>Anteprima del servizio: il brief viene generato sul tuo dispositivo. Nessun dato viene inviato.</small></form></div></section>
+      <section className="manifesto" id="about" aria-labelledby="about-title"><div className="wrap"><span className="mono">03 / Approccio</span><h2 id="about-title">Competenza tecnica.<br/>Visione multidisciplinare.</h2><p>NOISE nasce dall’esperienza professionale del suo fondatore nello sviluppo e nell’integrazione di software, servizi backend, sistemi distribuiti e applicazioni di intelligenza artificiale in contesti enterprise. A questa base si affiancano assistenza tecnica, ricerca computazionale e sperimentazione su prodotti digitali.</p><div className="creative" id="creative"><h3>La creatività amplifica il <mark>metodo.</mark></h3><p>La tecnologia è la base, non il limite. Design, comunicazione, musica e cultura possono entrare nel progetto quando sono funzionali all’obiettivo e le competenze necessarie sono disponibili.</p></div><Asterisk className="burst" aria-hidden="true" size={300}/></div></section>
+      <section className="contact" id="contact" aria-labelledby="contact-title"><div className="wrap"><div><span className="mono">04 / Contatti</span><h2 id="contact-title">PARLIAMO DEL TUO PROGETTO.</h2></div><div className="contact-detail"><p>Hai un’esigenza tecnica, un problema da risolvere o un progetto da sviluppare? Scrivi indicando obiettivo, contesto e, se utile, le tempistiche. Definiremo il prossimo passo in base all’esigenza e alla disponibilità.</p><a className="button" href={mailto}>Scrivimi <ArrowUpRight size={18} aria-hidden="true"/></a><p className="contact-address">{email}</p><p className="contact-note">Il pulsante apre il programma di posta; non invia automaticamente alcun messaggio. Non inviare password, credenziali o dati sensibili.</p></div></div></section>
     </main>
-    <footer className="footer wrap"><a className="logo" href="#home">noise<span className="accent">.</span></a><span className="mono muted">Metodo e competenza.<br/>Creatività complementare.</span><span className="mono accent">Make it matter. ✳</span></footer>
+    <footer className="footer wrap"><a className="logo" href="#home" aria-label="NOISE home">noise<span className="accent">.</span></a><span className="mono muted">Metodo e competenza.<br/>Creatività complementare.</span><span className="mono accent">Make it matter. ✳</span></footer>
   </>;
 }

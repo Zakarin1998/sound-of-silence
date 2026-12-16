@@ -25,3 +25,17 @@ La versione in produzione non viene modificata fino all'approvazione della PR.
 - [x] Sostituire la mesh con un prisma tridimensionale, rifrazione e onde procedurali in palette desaturata (Three.js / React Three Fiber).
 - [x] Aggiornare navigazione e prevedere visual statico per movimento ridotto o WebGL non disponibile.
 - [ ] Verificare build, anteprima e leggibilità desktop/mobile prima del merge.
+
+
+## Iterazione v4 — metodo e contatto diretto
+
+Implementazione sul branch dedicato, da validare prima di qualsiasi rilascio.
+- Rimuovere prezzi, piani e generazione locale del brief; introdurre metodo in cinque fasi e tre modalità di collaborazione.
+- Esplicitare le sei famiglie di competenze, il profilo generale e il carattere complementare della creatività.
+- Escludere integralmente il portfolio pubblico e i riferimenti identificativi a lavori passati; eventuali referenze su richiesta, fuori dal sito.
+- Un solo pulsante Scrivimi verso l'indirizzo di contatto, con indirizzo selezionabile e spiegazione del comportamento mailto.
+- Mantenere il prisma e il fallback, aggiungere pausa effettiva, migliorare navigazione e accessibilità.
+- [ ] Registrare esiti di build, test su browser, responsive, contrasto e fallback; verificare hosting e informazioni applicabili prima di rilascio.
+- [ ] Approvazione della revisione prima di merge e produzione.
+
+Le ipotesi precedenti su listino, modulo e casi pubblici sono superate. Nessuna pubblicazione autorizzata da questa iterazione.
