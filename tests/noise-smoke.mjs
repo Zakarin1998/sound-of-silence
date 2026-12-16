@@ -31,7 +31,7 @@ try {
   assert.equal(await cta.getAttribute('href'),'mailto:alex.brillante.1998@gmail.com?subject=NOISE%20-%20Richiesta%20di%20contatto');
   assert.equal(await page.locator('.contact-address').innerText(),'alex.brillante.1998@gmail.com');
   assert.equal(await page.locator('canvas').count(),0);
-  assert.equal(await page.locator('.prism-fallback').count(),1);
+  assert.equal(await page.locator('.prism-static').count(),1);
   const body=await page.locator('body').innerText();
   assert(!forbidden.test(body));
   assert(!/\b(?:Prezzi|Investimenti|Portfolio)\b/i.test(body));
@@ -57,14 +57,29 @@ try {
   await page.waitForFunction(()=>document.getElementById('method-title')===document.activeElement);
   assert.equal(errors.length,0,errors.join('\n'));
   await page.close();
-  const animated=await browser.newPage({reducedMotion:'no-preference'});
-  await animated.goto(url);
-  const pause=animated.getByRole('button',{name:'Pausa animazione'});
-  // WebGL availability is not assumed in CI. The pause must always select the static fallback.
-  await pause.click();
-  await animated.locator('.prism-fallback').waitFor();
-  assert.equal(await animated.locator('canvas').count(),0);
-  assert(await animated.getByRole('button',{name:'Riprendi animazione'}).isVisible());
-  await animated.close();
-  console.log('PASS: content, mailto, anchors, accordion keyboard, eight viewports, reduced motion and pause');
+  const standard=await browser.newPage({reducedMotion:'no-preference'});
+  await standard.goto(url);
+  const prism=standard.locator('.prism-static');
+  await prism.waitFor();
+  assert.equal(await standard.locator('canvas').count(),0);
+  assert.equal(await standard.locator('#home button').count(),0);
+  assert.equal(await prism.locator('animate, animateMotion, animateTransform').count(),0);
+  const markup=await prism.innerHTML();
+  await standard.waitForTimeout(300);
+  assert.equal(await prism.innerHTML(),markup);
+  assert(await standard.locator('.hero-promise').innerText().then(s=>s.startsWith('Ti aiuto a capire')));
+  assert(await standard.locator('.analysis-delivery').isVisible());
+  for(const width of [320,375,390,640,768,850,1024,1440]) {
+    await standard.setViewportSize({width,height:900});
+    assert(await standard.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'Horizontal overflow at '+width);
+    const title=await standard.locator('#hero-title').boundingBox();
+    const copy=await standard.locator('.hero-copy').boundingBox();
+    const art=await prism.boundingBox();
+    assert(title && copy && art);
+    assert(copy.y >= title.y + title.height - 1,'Promise must follow headline at '+width);
+    if(width>640) assert(art.x >= title.x + title.width - 1,'Prism overlaps headline at '+width);
+    else assert(art.y >= copy.y + copy.height - 1,'Prism precedes promise on mobile');
+  }
+  await standard.close();
+  console.log('PASS: static prism, hero layout, analysis delivery, content, mailto, anchors, accordion and eight viewports');
 } finally { await browser.close(); }
