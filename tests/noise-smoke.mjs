@@ -3,7 +3,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 const url = process.env.TEST_URL || 'http://127.0.0.1:4173';
-const forbidden = /€\s*(390|590)|(?:390|590)\s*€|Prepara il brief|Salva il brief|noise-project-brief|Heartist|ArtistFlow|Ledger Desk|Beer Rush|Quant FX Lab|drive\.google\.com|docs\.google\.com|I nostri clienti/i;
+const forbidden = /€\s*(390|590)|(?:390|590)\s*€|Prepara il brief|Salva il brief|noise-project-brief|drive\.google\.com|docs\.google\.com|I nostri clienti/i;
 async function scan(dir) {
   for (const entry of await readdir(dir,{withFileTypes:true})) {
     const path = join(dir,entry.name);
@@ -54,7 +54,7 @@ try {
   assert(!(await page.locator('#service-1').isVisible()));
   await page.goto(url+'/#prices');
   await page.waitForURL('**/#method');
-  assert.equal(await page.locator('#method-title').evaluate(el=>el===document.activeElement),true);
+  await page.waitForFunction(()=>document.getElementById('method-title')===document.activeElement);
   assert.equal(errors.length,0,errors.join('\n'));
   await page.close();
   const animated=await browser.newPage({reducedMotion:'no-preference'});

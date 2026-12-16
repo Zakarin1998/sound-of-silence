@@ -75,9 +75,10 @@ function useLegacyMethodAnchor() {
     let frame = 0;
     const redirect = () => {
       if (window.location.hash !== '#prices') return;
-      window.history.replaceState(window.history.state, '', '#method');
       window.cancelAnimationFrame(frame);
       frame = window.requestAnimationFrame(() => {
+        if (window.location.hash !== '#prices') return;
+        window.history.replaceState(window.history.state, '', '#method');
         document.getElementById('method-title')?.focus({ preventScroll: true });
         document.getElementById('method')?.scrollIntoView({ behavior: 'instant', block: 'start' });
       });
